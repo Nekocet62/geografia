@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ГеоТренажёр: Европа и Азия</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-text: #0f172a;
+      --border: #334155;
+      --map-bg: #0b1120;
+      --land: #334155;
+      --land-stroke: #475569;
+      --highlight: #38bdf8;
+      --highlight-fill: rgba(56, 189, 248, 0.45);
+      --success: #22c55e;
+      --error: #ef4444;
+    }
+
+    [data-theme="black-pink"] {
+      --bg: #09090b;
+      --surface: #18181b;
+      --surface-hover: #27272a;
+      --text: #fdf2f8;
+      --text-muted: #f472b6;
+      --accent: #ec4899;
+      --accent-text: #ffffff;
+      --border: #3f1d2e;
+      --map-bg: #050507;
+      --land: #27272a;
+      --land-stroke: #3f3f46;
+      --highlight: #ff2a85;
+      --highlight-fill: rgba(236, 72, 153, 0.5);
+      --success: #10b981;
+      --error: #f43f5e;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-hover: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-text: #ffffff;
+      --border: #cbd5e1;
+      --map-bg: #dbeafe;
+      --land: #cbd5e1;
+      --land-stroke: #94a3b8;
+      --highlight: #2563eb;
+      --highlight-fill: rgba(37, 99, 235, 0.45);
+      --success: #16a34a;
+      --error: #dc2626;
+    }
+
+    [data-theme="emerald"] {
+      --bg: #061412;
+      --surface: #0d2420;
+      --surface-hover: #153832;
+      --text: #ecfdf5;
+      --text-muted: #6ee7b7;
+      --accent: #10b981;
+      --accent-text: #061412;
+      --border: #1e463f;
+      --map-bg: #040d0b;
+      --land: #163630;
+      --land-stroke: #245249;
+      --highlight: #34d399;
+      --highlight-fill: rgba(16, 185, 129, 0.45);
+      --success: #34d399;
+      --error: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover, select:hover {
+      border-color: var(--accent);
+    }
+
+    button.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #map {
+      flex: 1;
+      height: 100%;
+      background-color: var(--map-bg);
+      z-index: 1;
+    }
+
+    .panel {
+      width: 380px;
+      max-width: 100%;
+      background-color: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      z-index: 500;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-badge {
+      display: inline-block;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .question-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 1rem;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background-color: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .option-btn.correct {
+      background-color: var(--success) !important;
+      color: #fff !important;
+      border-color: var(--success) !important;
+    }
+
+    .option-btn.wrong {
+      background-color: var(--error) !important;
+      color: #fff !important;
+      border-color: var(--error) !important;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 10px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .flashcard {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .flashcard-region {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .flashcard-country {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .flashcard-capital {
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .nav-buttons button {
+      flex: 1;
+      padding: 12px;
+      font-weight: 600;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: none;
+    }
+
+    .nav-buttons button.secondary {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      width: 90%;
+      max-width: 420px;
+    }
+
+    .modal h2 {
+      margin-bottom: 16px;
+      font-size: 1.25rem;
+    }
+
+    .setting-row {
+      margin-bottom: 16px;
+    }
+
+    .setting-row label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .setting-options {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1500;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .main-container {
+        flex-direction: column;
+      }
+      #map {
+        height: 50vh;
+      }
+      .panel {
+        width: 100%;
+        height: 50vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body data-theme="black-pink">
+
+  <header>
+    <div class="brand">🌍 ГеоТренажёр</div>
+
+    <div class="controls-group" id="region-selector">
+      <button data-region="europe" class="active">Европа</button>
+      <button data-region="asia">Азия</button>
+      <button data-region="all">Европа + Азия</button>
+    </div>
+
+    <div class="controls-group">
+      <button id="mode-quiz" class="active">Тест</button>
+      <button id="mode-cards">Карточки</button>
+      <button id="open-settings">⚙ Настройки</button>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <div id="loading" class="loading-overlay">Загрузка карты мира...</div>
+    <div id="map"></div>
+
+    <aside class="panel">
+      <div>
+        <div class="stats">
+          <span id="progress-text">Страна: 1 / 34</span>
+          <span id="score-text">Верно: 0</span>
+        </div>
+
+        <!-- QUIZ VIEW -->
+        <div id="quiz-view">
+          <div class="step-badge" id="step-badge">Шаг 1 из 2: Страна</div>
+          <div class="question-title" id="question-title">Какая страна подсвечена на карте?</div>
+          <div class="options-grid" id="options-grid"></div>
+          <div class="feedback-box" id="feedback-box"></div>
+          <div class="nav-buttons" id="next-quiz-wrap" style="display: none;">
+            <button id="next-quiz-btn">Следующая страна →</button>
+          </div>
+        </div>
+
+        <!-- FLASHCARDS VIEW -->
+        <div id="cards-view" style="display: none;">
+          <div class="flashcard">
+            <div class="flashcard-region" id="card-region">Европа</div>
+            <div class="flashcard-country" id="card-country">Россия</div>
+            <div class="flashcard-capital">Столица: <strong id="card-capital">Москва</strong></div>
+          </div>
+          <div class="nav-buttons">
+            <button class="secondary" id="prev-card-btn">← Назад</button>
+            <button id="next-card-btn">Дальше →</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+        Подсказка: карту можно приближать колёсиком мыши или пальцами
+      </div>
+    </aside>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal">
+      <h2>Настройки</h2>
+
+      <div class="setting-row">
+        <label>Цветовое оформление</label>
+        <div class="setting-options" id="theme-options">
+          <button data-set-theme="black-pink" class="active">Чёрно-розовая</button>
+          <button data-set-theme="default">Тёмно-синяя</button>
+          <button data-set-theme="emerald">Изумрудная</button>
+          <button data-set-theme="light">Светлая</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label>Режим отображения карты</label>
+        <div class="setting-options" id="zoom-options">
+          <button data-set-zoom="region" class="active">Авто-зум на континент</button>
+          <button data-set-zoom="world">Полная карта мира</button>
+        </div>
+      </div>
+
+      <div class="nav-buttons" style="margin-top: 24px;">
+        <button id="close-settings">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Строго ваш список стран Европы и Азии (с учётом Астаны)
+    const COUNTRIES_DB = [
+      // ЕВРОПА
+      { id: "RUS", name: "Россия", capital: "Москва", region: "europe", coords: [55.75, 37.61] },
+      { id: "BLR", name: "Белоруссия", capital: "Минск", region: "europe", coords: [53.9, 27.56] },
+      { id: "UKR", name: "Украина", capital: "Киев", region: "europe", coords: [50.45, 30.52] },
+      { id: "MDA", name: "Молдавия", capital: "Кишинёв", region: "europe", coords: [47.01, 28.86] },
+      { id: "DEU", name: "Германия", capital: "Берлин", region: "europe", coords: [52.52, 13.4] },
+      { id: "FRA", name: "Франция", capital: "Париж", region: "europe", coords: [48.85, 2.35] },
+      { id: "GBR", name: "Великобритания", capital: "Лондон", region: "europe", coords: [51.5, -0.12] },
+      { id: "IRL", name: "Ирландия", capital: "Дублин", region: "europe", coords: [53.35, -6.26] },
+      { id: "NLD", name: "Нидерланды", capital: "Амстердам", region: "europe", coords: [52.37, 4.89] },
+      { id: "BEL", name: "Бельгия", capital: "Брюссель", region: "europe", coords: [50.85, 4.35] },
+      { id: "CHE", name: "Швейцария", capital: "Берн", region: "europe", coords: [46.94, 7.44] },
+      { id: "AUT", name: "Австрия", capital: "Вена", region: "europe", coords: [48.2, 16.37] },
+      { id: "DNK", name: "Дания", capital: "Копенгаген", region: "europe", coords: [55.67, 12.56] },
+      { id: "NOR", name: "Норвегия", capital: "Осло", region: "europe", coords: [59.91, 10.75] },
+      { id: "SWE", name: "Швеция", capital: "Стокгольм", region: "europe", coords: [59.32, 18.06] },
+      { id: "FIN", name: "Финляндия", capital: "Хельсинки", region: "europe", coords: [60.16, 24.93] },
+      { id: "LVA", name: "Латвия", capital: "Рига", region: "europe", coords: [56.94, 24.1] },
+      { id: "LTU", name: "Литва", capital: "Вильнюс", region: "europe", coords: [54.68, 25.27] },
+      { id: "POL", name: "Польша", capital: "Варшава", region: "europe", coords: [52.22, 21.01] },
+      { id: "CZE", name: "Чехия", capital: "Прага", region: "europe", coords: [50.07, 14.43] },
+      { id: "SVK", name: "Словакия", capital: "Братислава", region: "europe", coords: [48.14, 17.1] },
+      { id: "HUN", name: "Венгрия", capital: "Будапешт", region: "europe", coords: [47.49, 19.04] },
+      { id: "ROU", name: "Румыния", capital: "Бухарест", region: "europe", coords: [44.42, 26.1] },
+      { id: "BGR", name: "Болгария", capital: "София", region: "europe", coords: [42.69, 23.32] },
+      { id: "SRB", name: "Сербия", capital: "Белград", region: "europe", coords: [44.78, 20.44] },
+      { id: "HRV", name: "Хорватия", capital: "Загреб", region: "europe", coords: [45.81, 15.98] },
+      { id: "SVN", name: "Словения", capital: "Любляна", region: "europe", coords: [46.05, 14.5] },
+      { id: "BIH", name: "Босния и Герцеговина", capital: "Сараево", region: "europe", coords: [43.85, 18.41] },
+      { id: "MKD", name: "Северная Македония", capital: "Скопье", region: "europe", coords: [41.99, 21.42] },
+      { id: "ALB", name: "Албания", capital: "Тирана", region: "europe", coords: [41.32, 19.81] },
+      { id: "GRC", name: "Греция", capital: "Афины", region: "europe", coords: [37.98, 23.72] },
+      { id: "ITA", name: "Италия", capital: "Рим", region: "europe", coords: [41.9, 12.49] },
+      { id: "ESP", name: "Испания", capital: "Мадрид", region: "europe", coords: [40.41, -3.7] },
+      { id: "PRT", name: "Португалия", capital: "Лиссабон", region: "europe", coords: [38.72, -9.13] },
+
+      // АЗИЯ
+      { id: "CHN", name: "Китай", capital: "Пекин", region: "asia", coords: [39.9, 116.4] },
+      { id: "MNG", name: "Монголия", capital: "Улан-Батор", region: "asia", coords: [47.88, 106.9] },
+      { id: "JPN", name: "Япония", capital: "Токио", region: "asia", coords: [35.67, 139.65] },
+      { id: "KOR", name: "Республика Корея", capital: "Сеул", region: "asia", coords: [37.56, 126.97] },
+      { id: "VNM", name: "Вьетнам", capital: "Ханой", region: "asia", coords: [21.02, 105.83] },
+      { id: "LAO", name: "Лаос", capital: "Вьентьян", region: "asia", coords: [17.97, 102.63] },
+      { id: "KHM", name: "Камбоджа", capital: "Пномпень", region: "asia", coords: [11.55, 104.92] },
+      { id: "PHL", name: "Филиппины", capital: "Манила", region: "asia", coords: [14.59, 120.98] },
+      { id: "IDN", name: "Индонезия", capital: "Джакарта", region: "asia", coords: [-6.2, 106.84] },
+      { id: "SGP", name: "Сингапур", capital: "Сингапур", region: "asia", coords: [1.35, 103.81] },
+      { id: "MYS", name: "Малайзия", capital: "Куала-Лумпур", region: "asia", coords: [3.13, 101.68] },
+      { id: "THA", name: "Таиланд", capital: "Бангкок", region: "asia", coords: [13.75, 100.5] },
+      { id: "KAZ", name: "Казахстан", capital: "Астана", region: "asia", coords: [51.16, 71.47] },
+      { id: "UZB", name: "Узбекистан", capital: "Ташкент", region: "asia", coords: [41.29, 69.24] },
+      { id: "KGZ", name: "Киргизия", capital: "Бишкек", region: "asia", coords: [42.87, 74.56] },
+      { id: "TJK", name: "Таджикистан", capital: "Душанбе", region: "asia", coords: [38.55, 68.78] },
+      { id: "TKM", name: "Туркмения", capital: "Ашхабад", region: "asia", coords: [37.96, 58.32] },
+      { id: "AZE", name: "Азербайджан", capital: "Баку", region: "asia", coords: [40.4, 49.86] },
+      { id: "ARM", name: "Армения", capital: "Ереван", region: "asia", coords: [40.17, 44.51] },
+      { id: "GEO", name: "Грузия", capital: "Тбилиси", region: "asia", coords: [41.71, 44.82] },
+      { id: "MMR", name: "Мьянма", capital: "Нейпьидо", region: "asia", coords: [19.76, 96.07] },
+      { id: "BGD", name: "Бангладеш", capital: "Дакка", region: "asia", coords: [23.81, 90.41] },
+      { id: "IND", name: "Индия", capital: "Нью-Дели", region: "asia", coords: [28.61, 77.2] },
+      { id: "LKA", name: "Шри-Ланка", capital: "Коломбо", region: "asia", coords: [6.92, 79.86] },
+      { id: "NPL", name: "Непал", capital: "Катманду", region: "asia", coords: [27.71, 85.32] },
+      { id: "QAT", name: "Катар", capital: "Доха", region: "asia", coords: [25.28, 51.53] },
+      { id: "PAK", name: "Пакистан", capital: "Исламабад", region: "asia", coords: [33.68, 73.04] },
+      { id: "AFG", name: "Афганистан", capital: "Кабул", region: "asia", coords: [34.55, 69.2] },
+      { id: "IRN", name: "Иран", capital: "Тегеран", region: "asia", coords: [35.68, 51.38] },
+      { id: "TUR", name: "Турция", capital: "Анкара", region: "asia", coords: [39.93, 32.85] },
+      { id: "SYR", name: "Сирия", capital: "Дамаск", region: "asia", coords: [33.51, 36.27] },
+      { id: "IRQ", name: "Ирак", capital: "Багдад", region: "asia", coords: [33.31, 44.36] },
+      { id: "LBN", name: "Ливан", capital: "Бейрут", region: "asia", coords: [33.89, 35.5] },
+      { id: "ISR", name: "Израиль", capital: "Тель-Авив", region: "asia", coords: [32.08, 34.78] },
+      { id: "JOR", name: "Иордания", capital: "Амман", region: "asia", coords: [31.94, 35.92] },
+      { id: "SAU", name: "Саудовская Аравия", capital: "Эр-Рияд", region: "asia", coords: [24.71, 46.67] },
+      { id: "KWT", name: "Кувейт", capital: "Эль-Кувейт", region: "asia", coords: [29.37, 47.97] },
+      { id: "ARE", name: "ОАЭ", capital: "Абу-Даби", region: "asia", coords: [24.45, 54.37] },
+      { id: "OMN", name: "Оман", capital: "Маскат", region: "asia", coords: [23.58, 58.4] },
+      { id: "YEM", name: "Йемен", capital: "Сана", region: "asia", coords: [15.36, 44.19] }
+    ];
+
+    const REGION_VIEWS = {
+      europe: { center: [54, 18], zoom: 4 },
+      asia: { center: [28, 88], zoom: 3 },
+      all: { center: [42, 60], zoom: 3 },
+      world: { center: [25, 20], zoom: 2 }
+    };
+
+    let state = {
+      region: "europe",
+      mode: "quiz", // 'quiz' | 'cards'
+      zoomMode: "region", // 'region' | 'world'
+      pool: [],
+      currentIndex: 0,
+      step: 1, // 1 = country, 2 = capital
+      score: 0,
+      countryMistake: false,
+      capitalMistake: false
+    };
+
+    let map, geoJsonLayer, pulseMarker;
+
+    // Инициализация карты
+    function initMap() {
+      map = L.map("map", {
+        center: REGION_VIEWS.europe.center,
+        zoom: REGION_VIEWS.europe.zoom,
+        minZoom: 2,
+        maxZoom: 8,
+        worldCopyJump: true
+      });
+
+      fetch("https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json")
+        .then(res => res.json())
+        .then(data => {
+          geoJsonLayer = L.geoJSON(data, {
+            style: feature => getCountryStyle(feature)
+          }).addTo(map);
+
+          document.getElementById("loading").style.display = "none";
+          startSession();
+        })
+        .catch(() => {
+          document.getElementById("loading").textContent = "Ошибка загрузки контуров карты. Проверьте интернет.";
+        });
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getCountryStyle(feature) {
+      const current = state.pool[state.currentIndex];
+      const isTarget = current && feature.id === current.id;
+
+      if (isTarget) {
+        return {
+          color: getCssVar("--highlight"),
+          weight: 3,
+          fillColor: getCssVar("--highlight"),
+          fillOpacity: 0.55
+        };
+      }
+
+      return {
+        color: getCssVar("--land-stroke"),
+        weight: 1,
+        fillColor: getCssVar("--land"),
+        fillOpacity: 0.7
+      };
+    }
+
+    function updateMapHighlight() {
+      if (!geoJsonLayer) return;
+      geoJsonLayer.setStyle(feature => getCountryStyle(feature));
+
+      const current = state.pool[state.currentIndex];
+      if (!current) return;
+
+      // Маркер-маячок для мелких государств (Сингапур, Катар, Ливан и т.д.)
+      if (pulseMarker) {
+        map.removeLayer(pulseMarker);
+      }
+
+      pulseMarker = L.circleMarker(current.coords, {
+        radius: 6,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: getCssVar("--highlight"),
+        fillOpacity: 1
+      }).addTo(map);
+
+      // Приближаем к самой стране при сильном отдалении или обновляем вид региона
+      applyCameraView();
+    }
+
+    function applyCameraView() {
+      if (!map) return;
+      if (state.zoomMode === "world") {
+        map.setView(REGION_VIEWS.world.center, REGION_VIEWS.world.zoom);
+      } else {
+        const view = REGION_VIEWS[state.region] || REGION_VIEWS.all;
+        map.setView(view.center, view.zoom);
+      }
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startSession() {
+      const filtered = state.region === "all"
+        ? COUNTRIES_DB
+        : COUNTRIES_DB.filter(c => c.region === state.region);
+
+      state.pool = shuffle(filtered);
+      state.currentIndex = 0;
+      state.score = 0;
+      loadCurrentItem();
+    }
+
+    function loadCurrentItem() {
+      const current = state.pool[state.currentIndex];
+      if (!current) return;
+
+      state.step = 1;
+      state.countryMistake = false;
+      state.capitalMistake = false;
+
+      document.getElementById("progress-text").textContent =
+        `Страна: ${state.currentIndex + 1} / ${state.pool.length}`;
+      document.getElementById("score-text").textContent =
+        state.mode === "quiz" ? `Верно: ${state.score}` : "Режим повторения";
+
+      updateMapHighlight();
+
+      if (state.mode === "quiz") {
+        renderQuizStep1();
+      } else {
+        renderFlashcard();
+      }
+    }
+
+    function getRandomDistractors(correctItem, field, count = 3) {
+      // Берем варианты из того же региона для реалистичности
+      let candidates = COUNTRIES_DB.filter(
+        c => c.id !== correctItem.id && (state.region === "all" || c.region === correctItem.region)
+      );
+      if (candidates.length < count) {
+        candidates = COUNTRIES_DB.filter(c => c.id !== correctItem.id);
+      }
+      return shuffle(candidates).slice(0, count).map(c => c[field]);
+    }
+
+    function renderQuizStep1() {
+      const current = state.pool[state.currentIndex];
+      document.getElementById("step-badge").textContent = "Шаг 1 из 2: Страна";
+      document.getElementById("question-title").textContent = "Какая страна выделена на карте?";
+      document.getElementById("feedback-box").className = "feedback-box";
+      document.getElementById("next-quiz-wrap").style.display = "none";
+
+      const options = shuffle([
+        current.name,
+        ...getRandomDistractors(current, "name", 3)
+      ]);
+
+      const grid = document.getElementById("options-grid");
+      grid.innerHTML = "";
+
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => handleCountryAnswer(btn, opt === current.name, current);
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleCountryAnswer(clickedBtn, isCorrect, current) {
+      const buttons = document.querySelectorAll("#options-grid .option-btn");
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === current.name) {
+          b.classList.add("correct");
+        }
+      });
+
+      const fb = document.getElementById("feedback-box");
+      if (isCorrect) {
+        fb.innerHTML = `✅ Верно! Это <strong>${current.name}</strong>.`;
+      } else {
+        clickedBtn.classList.add("wrong");
+        state.countryMistake = true;
+        fb.innerHTML = `❌ Ошибка. Правильный ответ: <strong>${current.name}</strong>.`;
+      }
+      fb.classList.add("visible");
+
+      setTimeout(() => {
+        renderQuizStep2();
+      }, 950);
+    }
+
+    function renderQuizStep2() {
+      const current = state.pool[state.currentIndex];
+      document.getElementById("step-badge").textContent = "Шаг 2 из 2: Столица";
+      document.getElementById("question-title").textContent = `Укажите столицу (${current.name}):`;
+
+      const options = shuffle([
+        current.capital,
+        ...getRandomDistractors(current, "capital", 3)
+      ]);
+
+      const grid = document.getElementById("options-grid");
+      grid.innerHTML = "";
+
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => handleCapitalAnswer(btn, opt === current.capital, current);
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleCapitalAnswer(clickedBtn, isCorrect, current) {
+      const buttons = document.querySelectorAll("#options-grid .option-btn");
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === current.capital) {
+          b.classList.add("correct");
+        }
+      });
+
+      const fb = document.getElementById("feedback-box");
+      if (isCorrect) {
+        if (!state.countryMistake) {
+          state.score++;
+          document.getElementById("score-text").textContent = `Верно: ${state.score}`;
+        }
+        fb.innerHTML = `✅ Отлично! <strong>${current.name}</strong> — столица <strong>${current.capital}</strong>.`;
+      } else {
+        clickedBtn.classList.add("wrong");
+        fb.innerHTML = `❌ Неверно. Правильная столица страны ${current.name} — <strong>${current.capital}</strong>.`;
+      }
+      fb.classList.add("visible");
+      document.getElementById("next-quiz-wrap").style.display = "flex";
+    }
+
+    function renderFlashcard() {
+      const current = state.pool[state.currentIndex];
+      document.getElementById("card-region").textContent =
+        current.region === "europe" ? "Европа" : "Азия";
+      document.getElementById("card-country").textContent = current.name;
+      document.getElementById("card-capital").textContent = current.capital;
+    }
+
+    // Переключение регионов
+    document.querySelectorAll("#region-selector button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#region-selector button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.region = btn.dataset.region;
+        startSession();
+      });
+    });
+
+    // Переключение режимов (Тест / Карточки)
+    document.getElementById("mode-quiz").addEventListener("click", () => {
+      state.mode = "quiz";
+      document.getElementById("mode-quiz").classList.add("active");
+      document.getElementById("mode-cards").classList.remove("active");
+      document.getElementById("quiz-view").style.display = "block";
+      document.getElementById("cards-view").style.display = "none";
+      startSession();
+    });
+
+    document.getElementById("mode-cards").addEventListener("click", () => {
+      state.mode = "cards";
+      document.getElementById("mode-cards").classList.add("active");
+      document.getElementById("mode-quiz").classList.remove("active");
+      document.getElementById("quiz-view").style.display = "none";
+      document.getElementById("cards-view").style.display = "block";
+      startSession();
+    });
+
+    // Навигация
+    document.getElementById("next-quiz-btn").addEventListener("click", () => {
+      state.currentIndex++;
+      if (state.currentIndex >= state.pool.length) {
+        alert(`Раунд завершён! Идеальных ответов (страна + столица): ${state.score} из ${state.pool.length}`);
+        startSession();
+      } else {
+        loadCurrentItem();
+      }
+    });
+
+    document.getElementById("next-card-btn").addEventListener("click", () => {
+      state.currentIndex = (state.currentIndex + 1) % state.pool.length;
+      loadCurrentItem();
+    });
+
+    document.getElementById("prev-card-btn").addEventListener("click", () => {
+      state.currentIndex = (state.currentIndex - 1 + state.pool.length) % state.pool.length;
+      loadCurrentItem();
+    });
+
+    // Модальное окно настроек
+    const modal = document.getElementById("settings-modal");
+    document.getElementById("open-settings").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("close-settings").addEventListener("click", () => modal.classList.remove("open"));
+
+    // Темы оформления
+    document.querySelectorAll("#theme-options button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#theme-options button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.body.setAttribute("data-theme", btn.dataset.setTheme);
+        updateMapHighlight();
+      });
+    });
+
+    // Масштаб карты
+    document.querySelectorAll("#zoom-options button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#zoom-options button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.zoomMode = btn.dataset.setZoom;
+        applyCameraView();
+      });
+    });
+
+    initMap();
+  </script>
+</body>
+</html>
