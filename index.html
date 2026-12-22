@@ -18,8 +18,9 @@
       --map-bg: #0b1120;
       --land: #334155;
       --land-stroke: #475569;
+      --land-dim: #172033;
+      --land-dim-stroke: #243047;
       --highlight: #38bdf8;
-      --highlight-fill: rgba(56, 189, 248, 0.45);
       --success: #22c55e;
       --error: #ef4444;
     }
@@ -34,10 +35,11 @@
       --accent-text: #ffffff;
       --border: #3f1d2e;
       --map-bg: #050507;
-      --land: #27272a;
-      --land-stroke: #3f3f46;
+      --land: #303036;
+      --land-stroke: #52525b;
+      --land-dim: #121215;
+      --land-dim-stroke: #1f1f23;
       --highlight: #ff2a85;
-      --highlight-fill: rgba(236, 72, 153, 0.5);
       --success: #10b981;
       --error: #f43f5e;
     }
@@ -53,9 +55,10 @@
       --border: #cbd5e1;
       --map-bg: #dbeafe;
       --land: #cbd5e1;
-      --land-stroke: #94a3b8;
+      --land-stroke: #64748b;
+      --land-dim: #e2e8f0;
+      --land-dim-stroke: #cbd5e1;
       --highlight: #2563eb;
-      --highlight-fill: rgba(37, 99, 235, 0.45);
       --success: #16a34a;
       --error: #dc2626;
     }
@@ -70,12 +73,56 @@
       --accent-text: #061412;
       --border: #1e463f;
       --map-bg: #040d0b;
-      --land: #163630;
-      --land-stroke: #245249;
+      --land: #1a4039;
+      --land-stroke: #2d6a5e;
+      --land-dim: #0a1c19;
+      --land-dim-stroke: #132e29;
       --highlight: #34d399;
-      --highlight-fill: rgba(16, 185, 129, 0.45);
       --success: #34d399;
       --error: #f87171;
+    }
+
+    [data-theme="cyberpunk"] {
+      --bg: #0d0221;
+      --surface: #19083a;
+      --surface-hover: #2c1063;
+      --text: #f0f6fc;
+      --text-muted: #00f0ff;
+      --accent: #fcee0a;
+      --accent-text: #0d0221;
+      --border: #3d1880;
+      --map-bg: #070112;
+      --land: #261052;
+      --land-stroke: #7209b7;
+      --land-dim: #100624;
+      --land-dim-stroke: #1d0c3d;
+      --highlight: #00f0ff;
+      --success: #00ff9f;
+      --error: #ff0055;
+    }
+
+    [data-theme="parchment"] {
+      --bg: #f4efe1;
+      --surface: #faf6eb;
+      --surface-hover: #e8dec5;
+      --text: #2c241b;
+      --text-muted: #786652;
+      --accent: #9a3412;
+      --accent-text: #ffffff;
+      --border: #d6c8ab;
+      --map-bg: #d9e6e8;
+      --land: #e2d6bc;
+      --land-stroke: #8c785c;
+      --land-dim: #ebe3d0;
+      --land-dim-stroke: #cbbca0;
+      --highlight: #9a3412;
+      --success: #15803d;
+      --error: #b91c1c;
+    }
+
+    /* Стиль контурной карты Азии (как в школьном атласе) */
+    .atlas-asia-mode #map {
+      background-color: #c6e2f2 !important;
     }
 
     * {
@@ -156,6 +203,27 @@
       height: 100%;
       background-color: var(--map-bg);
       z-index: 1;
+    }
+
+    .atlas-badge {
+      position: absolute;
+      top: 12px;
+      left: 56px;
+      z-index: 600;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1e293b;
+      border: 1px solid #94a3b8;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      display: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .atlas-asia-mode .atlas-badge {
+      display: block;
     }
 
     .panel {
@@ -278,6 +346,17 @@
       color: var(--text);
     }
 
+    .click-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background-color: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
     .nav-buttons {
       display: flex;
       gap: 10px;
@@ -319,8 +398,10 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 24px;
-      width: 90%;
-      max-width: 420px;
+      width: 92%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .modal h2 {
@@ -329,7 +410,7 @@
     }
 
     .setting-row {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .setting-row label {
@@ -337,12 +418,30 @@
       font-size: 0.9rem;
       color: var(--text-muted);
       margin-bottom: 8px;
+      font-weight: 500;
     }
 
     .setting-options {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .color-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: 1px solid var(--border);
+      width: 44px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      background: transparent;
+      padding: 2px;
     }
 
     .loading-overlay {
@@ -355,6 +454,10 @@
       z-index: 1500;
       font-size: 1.1rem;
       font-weight: 600;
+    }
+
+    .leaflet-interactive {
+      outline: none;
     }
 
     @media (max-width: 768px) {
@@ -393,6 +496,7 @@
 
   <div class="main-container">
     <div id="loading" class="loading-overlay">Загрузка карты мира...</div>
+    <div class="atlas-badge">СТРАНЫ ЗАРУБЕЖНОЙ АЗИИ (контурная карта)</div>
     <div id="map"></div>
 
     <aside class="panel">
@@ -415,6 +519,7 @@
 
         <!-- FLASHCARDS VIEW -->
         <div id="cards-view" style="display: none;">
+          <div class="click-hint">👆 Нажимай на любую яркую страну на карте, чтобы открыть её карточку</div>
           <div class="flashcard">
             <div class="flashcard-region" id="card-region">Европа</div>
             <div class="flashcard-country" id="card-country">Россия</div>
@@ -439,20 +544,47 @@
       <h2>Настройки</h2>
 
       <div class="setting-row">
-        <label>Цветовое оформление</label>
+        <label>Стиль карты</label>
+        <div class="setting-options" id="map-style-options">
+          <button data-map-style="standard" class="active">Обычная карта</button>
+          <button data-map-style="atlas-asia">Контурная карта (Азия)</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label>Цветовая тема интерфейса</label>
         <div class="setting-options" id="theme-options">
           <button data-set-theme="black-pink" class="active">Чёрно-розовая</button>
           <button data-set-theme="default">Тёмно-синяя</button>
           <button data-set-theme="emerald">Изумрудная</button>
+          <button data-set-theme="cyberpunk">Киберпанк</button>
+          <button data-set-theme="parchment">Пергамент</button>
           <button data-set-theme="light">Светлая</button>
         </div>
       </div>
 
       <div class="setting-row">
-        <label>Режим отображения карты</label>
+        <label>Свой акцентный цвет (палитра)</label>
+        <div class="color-picker-wrap">
+          <input type="color" id="custom-accent-picker" value="#ec4899" />
+          <span style="font-size: 0.85rem; color: var(--text-muted);" id="custom-accent-label">По теме</span>
+          <button id="reset-accent-btn" style="padding: 5px 10px; font-size: 0.8rem;">Сбросить</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label>Режим отображения камеры</label>
         <div class="setting-options" id="zoom-options">
           <button data-set-zoom="region" class="active">Авто-зум на континент</button>
           <button data-set-zoom="world">Полная карта мира</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label>Точка-маячок (для мелких стран)</label>
+        <div class="setting-options" id="marker-options">
+          <button data-marker="on" class="active">Показывать</button>
+          <button data-marker="off">Скрыть</button>
         </div>
       </div>
 
@@ -464,7 +596,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // Строго ваш список стран Европы и Азии (с учётом Астаны)
     const COUNTRIES_DB = [
       // ЕВРОПА
       { id: "RUS", name: "Россия", capital: "Москва", region: "europe", coords: [55.75, 37.61] },
@@ -545,6 +676,34 @@
       { id: "YEM", name: "Йемен", capital: "Сана", region: "asia", coords: [15.36, 44.19] }
     ];
 
+    // Приближённый полигон Крыма (привязан к России)
+    const CRIMEA_GEOJSON = {
+      type: "Feature",
+      id: "RUS",
+      properties: { name: "Crimea" },
+      geometry: {
+        type: "Polygon",
+        coordinates: [[
+          [32.48, 45.35],
+          [32.85, 45.65],
+          [33.62, 46.08],
+          [34.18, 46.12],
+          [34.72, 45.92],
+          [35.42, 45.42],
+          [36.58, 45.32],
+          [36.42, 45.05],
+          [35.58, 45.02],
+          [34.88, 44.82],
+          [34.18, 44.42],
+          [33.65, 44.38],
+          [33.35, 44.62],
+          [33.48, 45.02],
+          [32.88, 45.18],
+          [32.48, 45.35]
+        ]]
+      }
+    };
+
     const REGION_VIEWS = {
       europe: { center: [54, 18], zoom: 4 },
       asia: { center: [28, 88], zoom: 3 },
@@ -555,18 +714,19 @@
     let state = {
       region: "europe",
       mode: "quiz", // 'quiz' | 'cards'
+      mapStyle: "standard", // 'standard' | 'atlas-asia'
       zoomMode: "region", // 'region' | 'world'
+      showMarker: true,
       pool: [],
       currentIndex: 0,
-      step: 1, // 1 = country, 2 = capital
+      step: 1,
       score: 0,
       countryMistake: false,
-      capitalMistake: false
+      stepTimer: null
     };
 
-    let map, geoJsonLayer, pulseMarker;
+    let map, geoJsonLayer, pulseMarker, graticuleLayer;
 
-    // Инициализация карты
     function initMap() {
       map = L.map("map", {
         center: REGION_VIEWS.europe.center,
@@ -576,11 +736,20 @@
         worldCopyJump: true
       });
 
+      // Создаём слой координатной сетки для контурной карты Азии
+      graticuleLayer = buildGraticuleLayer();
+
       fetch("https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json")
         .then(res => res.json())
         .then(data => {
+          // Добавляем Крым поверх Украины с id: "RUS"
+          data.features.push(CRIMEA_GEOJSON);
+
           geoJsonLayer = L.geoJSON(data, {
-            style: feature => getCountryStyle(feature)
+            style: feature => getCountryStyle(feature),
+            onEachFeature: (feature, layer) => {
+              layer.on("click", () => handleMapCountryClick(feature.id));
+            }
           }).addTo(map);
 
           document.getElementById("loading").style.display = "none";
@@ -591,53 +760,124 @@
         });
     }
 
+    function buildGraticuleLayer() {
+      const group = L.layerGroup();
+      const lineStyle = { color: "#8fb7d1", weight: 0.8, opacity: 0.65, interactive: false };
+      for (let lat = -10; lat <= 70; lat += 10) {
+        L.polyline([[lat, 15], [lat, 165]], lineStyle).addTo(group);
+      }
+      for (let lng = 20; lng <= 160; lng += 10) {
+        L.polyline([[-10, lng], [70, lng]], lineStyle).addTo(group);
+      }
+      return group;
+    }
+
     function getCssVar(name) {
       return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function isInActivePool(featureId) {
+      return state.pool.some(c => c.id === featureId);
+    }
+
+    function isAtlasActive() {
+      return state.mapStyle === "atlas-asia" && state.region === "asia";
     }
 
     function getCountryStyle(feature) {
       const current = state.pool[state.currentIndex];
       const isTarget = current && feature.id === current.id;
+      const inPool = isInActivePool(feature.id);
+      const atlas = isAtlasActive();
+
+      if (atlas) {
+        if (isTarget) {
+          return {
+            color: "#b91c1c",
+            weight: 2.5,
+            fillColor: getCssVar("--highlight"),
+            fillOpacity: 0.5
+          };
+        }
+        if (inPool) {
+          return {
+            color: "#475569",
+            weight: 1.2,
+            fillColor: "#f8f5ec",
+            fillOpacity: 0.95
+          };
+        }
+        return {
+          color: "#94a3b8",
+          weight: 0.8,
+          fillColor: "#cbd5e1",
+          fillOpacity: 0.7
+        };
+      }
 
       if (isTarget) {
         return {
           color: getCssVar("--highlight"),
           weight: 3,
           fillColor: getCssVar("--highlight"),
-          fillOpacity: 0.55
+          fillOpacity: 0.6
         };
       }
 
+      if (inPool) {
+        return {
+          color: getCssVar("--land-stroke"),
+          weight: 1.2,
+          fillColor: getCssVar("--land"),
+          fillOpacity: 0.92
+        };
+      }
+
+      // Затемнённые страны вне выбранного региона и вне списка
       return {
-        color: getCssVar("--land-stroke"),
-        weight: 1,
-        fillColor: getCssVar("--land"),
-        fillOpacity: 0.7
+        color: getCssVar("--land-dim-stroke"),
+        weight: 0.7,
+        fillColor: getCssVar("--land-dim"),
+        fillOpacity: 0.45
       };
     }
 
-    function updateMapHighlight() {
+    function updateMapVisuals() {
       if (!geoJsonLayer) return;
-      geoJsonLayer.setStyle(feature => getCountryStyle(feature));
 
-      const current = state.pool[state.currentIndex];
-      if (!current) return;
+      const atlas = isAtlasActive();
+      document.body.classList.toggle("atlas-asia-mode", atlas);
 
-      // Маркер-маячок для мелких государств (Сингапур, Катар, Ливан и т.д.)
-      if (pulseMarker) {
-        map.removeLayer(pulseMarker);
+      if (atlas) {
+        if (!map.hasLayer(graticuleLayer)) graticuleLayer.addTo(map);
+      } else {
+        if (map.hasLayer(graticuleLayer)) map.removeLayer(graticuleLayer);
       }
 
-      pulseMarker = L.circleMarker(current.coords, {
-        radius: 6,
-        color: "#ffffff",
-        weight: 2,
-        fillColor: getCssVar("--highlight"),
-        fillOpacity: 1
-      }).addTo(map);
+      geoJsonLayer.setStyle(feature => getCountryStyle(feature));
+      // Поднимаем Крым поверх Украины, чтобы граница отображалась корректно
+      geoJsonLayer.eachLayer(layer => {
+        if (layer.feature && layer.feature.properties && layer.feature.properties.name === "Crimea") {
+          layer.bringToFront();
+        }
+      });
 
-      // Приближаем к самой стране при сильном отдалении или обновляем вид региона
-      applyCameraView();
+      const current = state.pool[state.currentIndex];
+      if (pulseMarker) {
+        map.removeLayer(pulseMarker);
+        pulseMarker = null;
+      }
+
+      if (current && state.showMarker) {
+        pulseMarker = L.circleMarker(current.coords, {
+          radius: 6,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: getCssVar("--highlight"),
+          fillOpacity: 1
+        }).addTo(map);
+        pulseMarker.on("click", () => handleMapCountryClick(current.id));
+      }
     }
 
     function applyCameraView() {
@@ -650,6 +890,14 @@
       }
     }
 
+    function handleMapCountryClick(featureId) {
+      if (state.mode !== "cards") return;
+      const idx = state.pool.findIndex(c => c.id === featureId);
+      if (idx === -1) return; // Кликаем только по странам из активного списка
+      state.currentIndex = idx;
+      loadCurrentItem(false);
+    }
+
     function shuffle(array) {
       const arr = [...array];
       for (let i = arr.length - 1; i > 0; i--) {
@@ -660,6 +908,11 @@
     }
 
     function startSession() {
+      if (state.stepTimer) {
+        clearTimeout(state.stepTimer);
+        state.stepTimer = null;
+      }
+
       const filtered = state.region === "all"
         ? COUNTRIES_DB
         : COUNTRIES_DB.filter(c => c.region === state.region);
@@ -667,23 +920,23 @@
       state.pool = shuffle(filtered);
       state.currentIndex = 0;
       state.score = 0;
-      loadCurrentItem();
+      loadCurrentItem(true);
     }
 
-    function loadCurrentItem() {
+    function loadCurrentItem(resetCamera = false) {
       const current = state.pool[state.currentIndex];
       if (!current) return;
 
       state.step = 1;
       state.countryMistake = false;
-      state.capitalMistake = false;
 
       document.getElementById("progress-text").textContent =
         `Страна: ${state.currentIndex + 1} / ${state.pool.length}`;
       document.getElementById("score-text").textContent =
         state.mode === "quiz" ? `Верно: ${state.score}` : "Режим повторения";
 
-      updateMapHighlight();
+      updateMapVisuals();
+      if (resetCamera) applyCameraView();
 
       if (state.mode === "quiz") {
         renderQuizStep1();
@@ -693,7 +946,6 @@
     }
 
     function getRandomDistractors(correctItem, field, count = 3) {
-      // Берем варианты из того же региона для реалистичности
       let candidates = COUNTRIES_DB.filter(
         c => c.id !== correctItem.id && (state.region === "all" || c.region === correctItem.region)
       );
@@ -746,7 +998,7 @@
       }
       fb.classList.add("visible");
 
-      setTimeout(() => {
+      state.stepTimer = setTimeout(() => {
         renderQuizStep2();
       }, 950);
     }
@@ -841,18 +1093,18 @@
         alert(`Раунд завершён! Идеальных ответов (страна + столица): ${state.score} из ${state.pool.length}`);
         startSession();
       } else {
-        loadCurrentItem();
+        loadCurrentItem(false);
       }
     });
 
     document.getElementById("next-card-btn").addEventListener("click", () => {
       state.currentIndex = (state.currentIndex + 1) % state.pool.length;
-      loadCurrentItem();
+      loadCurrentItem(false);
     });
 
     document.getElementById("prev-card-btn").addEventListener("click", () => {
       state.currentIndex = (state.currentIndex - 1 + state.pool.length) % state.pool.length;
-      loadCurrentItem();
+      loadCurrentItem(false);
     });
 
     // Модальное окно настроек
@@ -860,14 +1112,55 @@
     document.getElementById("open-settings").addEventListener("click", () => modal.classList.add("open"));
     document.getElementById("close-settings").addEventListener("click", () => modal.classList.remove("open"));
 
+    // Стиль карты (Обычная / Контурная Азия)
+    document.querySelectorAll("#map-style-options button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#map-style-options button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mapStyle = btn.dataset.mapStyle;
+
+        // Автоматически переключаемся на Азию при включении контурной карты Азии
+        if (state.mapStyle === "atlas-asia" && state.region !== "asia") {
+          state.region = "asia";
+          document.querySelectorAll("#region-selector button").forEach(b => {
+            b.classList.toggle("active", b.dataset.region === "asia");
+          });
+          startSession();
+        } else {
+          updateMapVisuals();
+        }
+      });
+    });
+
     // Темы оформления
     document.querySelectorAll("#theme-options button").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#theme-options button").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         document.body.setAttribute("data-theme", btn.dataset.setTheme);
-        updateMapHighlight();
+        // Сбрасываем ручной цвет при смене темы
+        document.body.style.removeProperty("--accent");
+        document.body.style.removeProperty("--highlight");
+        document.getElementById("custom-accent-label").textContent = "По теме";
+        updateMapVisuals();
       });
+    });
+
+    // Ручная палитра акцентного цвета
+    const accentPicker = document.getElementById("custom-accent-picker");
+    accentPicker.addEventListener("input", () => {
+      const color = accentPicker.value;
+      document.body.style.setProperty("--accent", color);
+      document.body.style.setProperty("--highlight", color);
+      document.getElementById("custom-accent-label").textContent = color;
+      updateMapVisuals();
+    });
+
+    document.getElementById("reset-accent-btn").addEventListener("click", () => {
+      document.body.style.removeProperty("--accent");
+      document.body.style.removeProperty("--highlight");
+      document.getElementById("custom-accent-label").textContent = "По теме";
+      updateMapVisuals();
     });
 
     // Масштаб карты
@@ -880,7 +1173,18 @@
       });
     });
 
+    // Точка-маячок
+    document.querySelectorAll("#marker-options button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#marker-options button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.showMarker = btn.dataset.marker === "on";
+        updateMapVisuals();
+      });
+    });
+
     initMap();
   </script>
 </body>
 </html>
+
